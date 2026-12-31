@@ -1,0 +1,200 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "C:\\Users\\Bilgisayarım\\Desktop\\ExcaliDraw",
+  "unit": "packages/math/src/polygon.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "polygon-rs",
+  "exports": [
+    {
+      "name": "polygonFromPoints",
+      "file": "packages/math/src/polygon.ts",
+      "line": 12,
+      "params": [
+        {
+          "name": "points",
+          "ts_type": "([x: number, y: number] & {\n  _brand: \"excalimath__globalpoint\";\n} | [x: number, y: number] & {\n  _brand: \"excalimath__localpoint\";\n})[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "polygonIncludesPoint",
+      "file": "packages/math/src/polygon.ts",
+      "line": 18,
+      "params": [
+        {
+          "name": "point",
+          "ts_type": "([x: number, y: number] & {\n  _brand: \"excalimath__localpoint\";\n} | [x: number, y: number] & {\n  _brand: \"excalimath__globalpoint\";\n})",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "polygon",
+          "ts_type": "Polygon<([x: number, y: number] & {\n  _brand: \"excalimath__localpoint\";\n} | [x: number, y: number] & {\n  _brand: \"excalimath__globalpoint\";\n})>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "polygonIncludesPointNonZero",
+      "file": "packages/math/src/polygon.ts",
+      "line": 43,
+      "params": [
+        {
+          "name": "point",
+          "ts_type": "([number, number])",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "polygon",
+          "ts_type": "([number, number])[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "polygonIsClosed",
+      "file": "packages/math/src/polygon.ts",
+      "line": 79,
+      "params": [
+        {
+          "name": "polygon",
+          "ts_type": "readonly ([x: number, y: number] & {\n  _brand: \"excalimath__localpoint\";\n} | [x: number, y: number] & {\n  _brand: \"excalimath__globalpoint\";\n})[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "tolerance",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "polygonSignedArea",
+      "file": "packages/math/src/polygon.ts",
+      "line": 92,
+      "params": [
+        {
+          "name": "polygon",
+          "ts_type": "readonly ([x: number, y: number] & {\n  _brand: \"excalimath__localpoint\";\n} | [x: number, y: number] & {\n  _brand: \"excalimath__globalpoint\";\n})[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "tolerance",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "polygonArea",
+      "file": "packages/math/src/polygon.ts",
+      "line": 106,
+      "params": [
+        {
+          "name": "polygon",
+          "ts_type": "readonly ([x: number, y: number] & {\n  _brand: \"excalimath__localpoint\";\n} | [x: number, y: number] & {\n  _brand: \"excalimath__globalpoint\";\n})[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "tolerance",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "convexHull",
+      "file": "packages/math/src/polygon.ts",
+      "line": 119,
+      "params": [
+        {
+          "name": "points",
+          "ts_type": "readonly ([x: number, y: number] & {\n  _brand: \"excalimath__localpoint\";\n} | [x: number, y: number] & {\n  _brand: \"excalimath__globalpoint\";\n})[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "([x: number, y: number] & {\n  _brand: \"excalimath__localpoint\";\n} | [x: number, y: number] & {\n  _brand: \"excalimath__globalpoint\";\n})[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "simplifyConvexPolygon",
+      "file": "packages/math/src/polygon.ts",
+      "line": 162,
+      "params": [
+        {
+          "name": "polygon",
+          "ts_type": "readonly ([x: number, y: number] & {\n  _brand: \"excalimath__localpoint\";\n} | [x: number, y: number] & {\n  _brand: \"excalimath__globalpoint\";\n})[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "angleThreshold",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "([x: number, y: number] & {\n  _brand: \"excalimath__localpoint\";\n} | [x: number, y: number] & {\n  _brand: \"excalimath__globalpoint\";\n})[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "polygon",
+      "file": "packages/math/src/polygon.ts",
+      "line": 6,
+      "reason": "variadic rest parameter"
+    }
+  ],
+  "float_tolerance": 1e-9
+}

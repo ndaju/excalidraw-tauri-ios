@@ -1,0 +1,94 @@
+name: Build iOS IPA (Unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Setup Rust toolchain (iOS)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build offline ad-free frontend
+        run: pnpm --dir excalidraw-app exec cross-env VITE_APP_DISABLE_SENTRY=true VITE_APP_ENABLE_TRACKING=false vite build
+
+      - name: Ensure Tauri iOS project is initialized
+        run: |
+          if [ ! -d "src-tauri/gen/apple" ]; then
+            npx --yes @tauri-apps/cli@2 ios init --ci
+          fi
+          npx --yes @tauri-apps/cli@2 icon public/android-chrome-512x512.png -o src-tauri/icons
+
+      - name: Build unsigned iOS Release app
+        run: |
+          npx --yes @tauri-apps/cli@2 ios build --export-method debugging --ci || true
+          XCODEPROJ=$(find src-tauri/gen/apple -maxdepth 2 -name "*.xcodeproj" | head -n 1)
+          echo "Using Xcode project: $XCODEPROJ"
+          SCHEME=$(basename "$XCODEPROJ" .xcodeproj)
+          SCHEME="${SCHEME}_iOS"
+          xcodebuild \
+            -project "$XCODEPROJ" \
+            -scheme "$SCHEME" \
+            -configuration release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/ios-derived \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package unsigned .ipa
+        run: |
+          APP_PATH=$(find build/ios-derived -name "*.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "Error: built .app bundle not found"
+            exit 1
+          fi
+          echo "Found app bundle: $APP_PATH"
+          rm -rf build/ipa-stage Excalidraw-unsigned.ipa
+          mkdir -p build/ipa-stage/Payload
+          cp -R "$APP_PATH" build/ipa-stage/Payload/
+          cd build/ipa-stage
+          zip -qry ../../Excalidraw-unsigned.ipa Payload
+          cd ../..
+          ls -lh Excalidraw-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Excalidraw-iOS-unsigned-ipa
+          path: Excalidraw-unsigned.ipa
+          if-no-files-found: error
