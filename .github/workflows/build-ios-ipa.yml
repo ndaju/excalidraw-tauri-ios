@@ -53,12 +53,17 @@ jobs:
           xcodegen --version
 
       - name: Ensure Tauri iOS project is initialized
-        timeout-minutes: 10
+        timeout-minutes: 5
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
         run: |
           if [ ! -d "src-tauri/gen/apple" ]; then
-            npx --yes @tauri-apps/cli@2 ios init --ci
+            # Prevent `tauri ios init` from running `brew reinstall libimobiledevice`
+            # (which compiles openssl@4 from source on macOS Intel runners).
+            mkdir -p /tmp/nobrew
+            printf '#!/bin/sh\nexit 0\n' > /tmp/nobrew/brew
+            chmod +x /tmp/nobrew/brew
+            PATH="/tmp/nobrew:$PATH" npx --yes @tauri-apps/cli@2 ios init --ci --skip-targets-install
           fi
           npx --yes @tauri-apps/cli@2 icon public/android-chrome-512x512.png -o src-tauri/icons
 
