@@ -70,6 +70,8 @@ jobs:
       - name: Build unsigned iOS Release app
         timeout-minutes: 25
         run: |
+          npm install -g @tauri-apps/cli@2
+          node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.scripts=p.scripts||{};p.scripts.tauri="tauri";fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");'
           XCODEPROJ=$(find src-tauri/gen/apple -maxdepth 2 -name "*.xcodeproj" | head -n 1)
           echo "Using Xcode project: $XCODEPROJ"
           if [ -z "$XCODEPROJ" ]; then
