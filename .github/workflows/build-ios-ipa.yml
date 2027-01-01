@@ -121,6 +121,13 @@ jobs:
           rm -rf build/ipa-stage Excalidraw-unsigned.ipa
           mkdir -p build/ipa-stage/Payload
           cp -R "$APP_PATH" build/ipa-stage/Payload/
+          STAGED_PLIST="build/ipa-stage/Payload/$(basename "$APP_PATH")/Info.plist"
+          # Re-apply Info.plist overrides after `tauri ios build`, which overwrites
+          # CFBundleShortVersionString, CFBundleVersion, and CFBundleDocumentTypes from tauri.conf.json.
+          plutil -convert xml1 "$STAGED_PLIST"
+          node scripts/ios/configure-ios-project.mjs --plist "$STAGED_PLIST"
+          plutil -lint "$STAGED_PLIST"
+          plutil -convert binary1 "$STAGED_PLIST"
           cd build/ipa-stage
           zip -qry ../../Excalidraw-unsigned.ipa Payload
           cd ../..
