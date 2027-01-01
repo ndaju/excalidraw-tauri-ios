@@ -20,12 +20,12 @@
       "category": "productivity",
       "versions": [
         {
-          "version": "0.1.10",
-          "buildVersion": "10",
-          "date": "2027-01-01T16:43:56Z",
-          "localizedDescription": "Automated iOS & iPadOS build v0.1.10 (build 10) with offline Excalidraw canvas, Files app integration, Apple Pencil mode, and iPadOS multitasking.",
+          "version": "0.1.11",
+          "buildVersion": "11",
+          "date": "2027-01-01T16:56:52Z",
+          "localizedDescription": "Automated iOS & iPadOS build v0.1.11 (build 11) with offline Excalidraw canvas, Files app integration, Apple Pencil mode, and iPadOS multitasking.",
           "downloadURL": "https://github.com/ndaju/excalidraw-tauri-ios/releases/download/ios-latest/Excalidraw-unsigned.ipa",
-          "size": 22468535,
+          "size": 22468567,
           "minOSVersion": "15.0"
         }
       ],
