@@ -1,40 +1,91 @@
-.ios-overlay-root {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 150;
-  font-family: var(
-    --ui-font,
-    -apple-system,
-    BlinkMacSystemFont,
-    "SF Pro Text",
-    system-ui,
-    sans-serif
-  );
-}
+/*
+ * iOS & iPadOS Floating Pill & Slide-over Files Drawer
+ * Unified with Apple iOS 26 Clear Capsule Liquid Glass (`html.ios-liquid-glass`).
+ */
 
-/* Compact floating pill — never overlaps Excalidraw's top toolbar or bottom bar */
-.ios-floating-pill {
+html.ios-liquid-glass {
+  .ios-overlay-root {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    font-family: var(
+      --ui-font,
+      -apple-system,
+      BlinkMacSystemFont,
+      "SF Pro Text",
+      system-ui,
+      sans-serif
+    );
+  }
+
+  /* Compact floating capsule pill — bottom-center on iPad, top-center on iPhone */
+  .ios-floating-pill {
   pointer-events: auto;
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  /* On iPad / wide viewports: bottom-center above home indicator (top-center holds toolbar) */
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  background-color: var(--island-bg-color, rgba(255, 255, 255, 0.92));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--default-border-color, rgba(0, 0, 0, 0.1));
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
+  background: var(
+    --lg-fill-capsule,
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.56) 0%,
+      rgba(248, 250, 255, 0.36) 100%
+    )
+  );
+  backdrop-filter: var(
+    --lg-backdrop,
+    blur(24px) saturate(190%) brightness(1.06)
+  );
+  -webkit-backdrop-filter: var(
+    --lg-backdrop,
+    blur(24px) saturate(190%) brightness(1.06)
+  );
+  border: 1px solid var(--lg-border-color, rgba(255, 255, 255, 0.58));
+  box-shadow: var(
+      --lg-specular,
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.8),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.2)
+    ),
+    var(
+      --lg-shadow-capsule,
+      0 8px 28px rgba(15, 23, 42, 0.11),
+      0 2px 6px rgba(15, 23, 42, 0.06)
+    );
   color: var(--text-primary-color, #1b1b1f);
   z-index: 160;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    padding: 1px;
+    background: var(
+      --lg-border-gradient,
+      linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.9),
+        rgba(105, 101, 219, 0.24) 48%,
+        rgba(255, 255, 255, 0.3)
+      )
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
 
   /* On iPhone / narrow Split View: Excalidraw uses bottom toolbar, leaving top-center open */
   @media (max-width: 729px) {
@@ -44,12 +95,14 @@
 }
 
 .ios-pill-btn {
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   height: 36px;
-  padding: 0 12px;
+  padding: 0 13px;
   border: none;
   border-radius: 999px;
   background: transparent;
@@ -59,8 +112,10 @@
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease,
-    transform 0.1s ease;
+  transition: transform 0.18s var(--lg-spring, cubic-bezier(0.22, 1.2, 0.36, 1)),
+    background 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
   -webkit-tap-highlight-color: transparent;
 
   svg {
@@ -69,17 +124,38 @@
     flex-shrink: 0;
   }
 
+  &:hover {
+    background: var(--lg-hover-fill, rgba(105, 101, 219, 0.1));
+  }
+
   &:active {
-    transform: scale(0.96);
-    background-color: var(--button-hover-bg, rgba(105, 101, 219, 0.12));
+    transform: scale(0.94);
+    background: var(--lg-hover-fill, rgba(105, 101, 219, 0.14));
   }
 
   &--active {
-    background-color: var(--color-primary, #6965db);
+    background: var(
+      --lg-active-fill,
+      linear-gradient(160deg, rgba(116, 111, 240, 0.95), rgba(92, 87, 214, 0.92))
+    );
+    box-shadow: var(
+      --lg-active-shadow,
+      inset 0 1px 0.75px rgba(255, 255, 255, 0.45),
+      0 4px 14px rgba(105, 101, 219, 0.38)
+    );
     color: #ffffff;
 
+    &:hover,
     &:active {
-      background-color: var(--color-primary-darker, #5753c6);
+      background: var(
+        --lg-active-fill,
+        linear-gradient(
+          160deg,
+          rgba(116, 111, 240, 0.95),
+          rgba(92, 87, 214, 0.92)
+        )
+      );
+      color: #ffffff;
     }
   }
 
@@ -93,7 +169,7 @@
 .ios-pill-divider {
   width: 1px;
   height: 20px;
-  background-color: var(--default-border-color, rgba(0, 0, 0, 0.12));
+  background-color: var(--lg-divider-color, rgba(15, 23, 42, 0.12));
   flex-shrink: 0;
 }
 
@@ -101,20 +177,21 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: #22c55e;
+  background-color: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.85);
   flex-shrink: 0;
 }
 
-/* Slide-over Files Drawer */
+/* Slide-over Liquid Glass Files Drawer */
 .ios-drawer-backdrop {
   pointer-events: auto;
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.36);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+  background-color: rgba(10, 12, 22, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   z-index: 200;
-  animation: iosFadeIn 0.18s ease-out;
+  animation: iosFadeIn 0.2s ease-out;
 }
 
 .ios-drawer {
@@ -123,21 +200,63 @@
   top: 0;
   left: 0;
   bottom: 0;
-  width: min(390px, 92vw);
+  width: min(392px, 92vw);
   max-width: 100%;
   display: flex;
   flex-direction: column;
-  background-color: var(--island-bg-color, #ffffff);
+  background: var(
+    --lg-fill-panel,
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(244, 246, 255, 0.52) 100%
+    )
+  );
+  backdrop-filter: var(
+    --lg-backdrop-panel,
+    blur(28px) saturate(195%) brightness(1.05)
+  );
+  -webkit-backdrop-filter: var(
+    --lg-backdrop-panel,
+    blur(28px) saturate(195%) brightness(1.05)
+  );
   color: var(--text-primary-color, #1b1b1f);
-  border-right: 1px solid var(--default-border-color, rgba(0, 0, 0, 0.1));
-  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.22);
+  border-right: 1px solid var(--lg-border-color, rgba(255, 255, 255, 0.58));
+  border-radius: 0 24px 24px 0;
+  box-shadow: var(--lg-drawer-edge, inset -1px 0 0 rgba(255, 255, 255, 0.72)),
+    var(--lg-specular, inset 0 1px 0.5px rgba(255, 255, 255, 0.78)),
+    var(--lg-shadow-panel, 12px 0 42px rgba(15, 23, 42, 0.18));
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   padding-left: env(safe-area-inset-left, 0px);
   box-sizing: border-box;
   z-index: 210;
-  animation: iosSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: iosSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   overscroll-behavior: contain;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 0 24px 24px 0;
+    padding: 1px 1px 1px 0;
+    background: var(
+      --lg-border-gradient,
+      linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.88),
+        rgba(105, 101, 219, 0.22) 48%,
+        rgba(255, 255, 255, 0.28)
+      )
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
 
   input,
   textarea {
@@ -148,12 +267,14 @@
 }
 
 .ios-drawer-header {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   padding: 16px 16px 12px;
-  border-bottom: 1px solid var(--default-border-color, rgba(0, 0, 0, 0.08));
+  border-bottom: 1px solid var(--lg-divider-color, rgba(15, 23, 42, 0.08));
 }
 
 .ios-drawer-title-group {
@@ -163,15 +284,16 @@
 
 .ios-drawer-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 700;
+  letter-spacing: -0.015em;
   line-height: 1.25;
 }
 
 .ios-drawer-subtitle {
   margin: 3px 0 0;
   font-size: 12px;
-  color: var(--color-gray-60, #767680);
+  color: var(--color-gray-60, #646473);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -181,10 +303,11 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-top: 6px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background-color: var(--color-primary-light, rgba(105, 101, 219, 0.12));
+  margin-top: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--lg-active-soft-fill, rgba(105, 101, 219, 0.16));
+  box-shadow: var(--lg-active-soft-shadow, none);
   color: var(--color-primary, #6965db);
   font-size: 11px;
   font-weight: 600;
@@ -200,12 +323,19 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  border: 1px solid var(--default-border-color, rgba(0, 0, 0, 0.1));
-  border-radius: 10px;
-  background-color: var(--color-surface-low, rgba(128, 128, 140, 0.08));
+  border: 1px solid var(--lg-border-color, rgba(255, 255, 255, 0.55));
+  border-radius: 999px;
+  background: var(--lg-fill-button, rgba(255, 255, 255, 0.5));
+  box-shadow: var(
+    --lg-specular,
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.7)
+  );
   color: var(--text-primary-color, #1b1b1f);
   cursor: pointer;
   flex-shrink: 0;
+  transition: transform 0.18s var(--lg-spring, cubic-bezier(0.22, 1.2, 0.36, 1)),
+    background 0.18s ease,
+    box-shadow 0.18s ease;
   -webkit-tap-highlight-color: transparent;
 
   svg {
@@ -213,27 +343,33 @@
     height: 16px;
   }
 
+  &:hover {
+    background: var(--lg-hover-fill, rgba(105, 101, 219, 0.1));
+  }
+
   &:active {
-    opacity: 0.75;
+    transform: scale(0.92);
   }
 
   &--danger {
-    color: #dc2626;
-    border-color: rgba(220, 38, 38, 0.25);
+    color: #ef4444;
+    border-color: rgba(239, 68, 68, 0.3);
   }
 }
 
 .ios-drawer-section {
+  position: relative;
+  z-index: 2;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--default-border-color, rgba(0, 0, 0, 0.08));
+  border-bottom: 1px solid var(--lg-divider-color, rgba(15, 23, 42, 0.08));
 }
 
 .ios-drawer-section-label {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-gray-60, #767680);
+  letter-spacing: 0.05em;
+  color: var(--color-gray-60, #646473);
   margin: 0 0 8px;
 }
 
@@ -255,15 +391,22 @@
   justify-content: center;
   gap: 6px;
   height: 38px;
-  padding: 0 10px;
-  border-radius: 10px;
-  border: 1px solid var(--default-border-color, rgba(0, 0, 0, 0.12));
-  background-color: var(--color-surface-low, rgba(128, 128, 140, 0.08));
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-border-color, rgba(255, 255, 255, 0.55));
+  background: var(--lg-fill-button, rgba(255, 255, 255, 0.5));
+  box-shadow: var(
+    --lg-specular,
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.72)
+  );
   color: var(--text-primary-color, #1b1b1f);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  transition: transform 0.18s var(--lg-spring, cubic-bezier(0.22, 1.2, 0.36, 1)),
+    background 0.18s ease,
+    box-shadow 0.18s ease;
   -webkit-tap-highlight-color: transparent;
 
   svg {
@@ -273,33 +416,48 @@
   }
 
   &:active {
-    transform: scale(0.98);
+    transform: scale(0.94);
   }
 
   &:disabled {
-    opacity: 0.55;
+    opacity: 0.5;
     cursor: default;
   }
 
   &--primary {
-    background-color: var(--color-primary, #6965db);
-    border-color: var(--color-primary, #6965db);
+    background: var(
+      --lg-active-fill,
+      linear-gradient(160deg, rgba(116, 111, 240, 0.95), rgba(92, 87, 214, 0.92))
+    );
+    border-color: transparent;
+    box-shadow: var(
+      --lg-active-shadow,
+      inset 0 1px 0.75px rgba(255, 255, 255, 0.45),
+      0 4px 14px rgba(105, 101, 219, 0.38)
+    );
     color: #ffffff;
   }
 
   &--danger {
-    background-color: #dc2626;
-    border-color: #dc2626;
+    background: linear-gradient(
+      160deg,
+      rgba(239, 68, 68, 0.94) 0%,
+      rgba(220, 38, 38, 0.92) 100%
+    );
+    border-color: transparent;
+    box-shadow: inset 0 1px 0.75px rgba(255, 255, 255, 0.35),
+      0 4px 12px rgba(220, 38, 38, 0.34);
     color: #ffffff;
   }
 }
 
 .ios-inline-form {
   margin-top: 10px;
-  padding: 10px;
-  border-radius: 10px;
-  background-color: var(--color-surface-low, rgba(128, 128, 140, 0.08));
-  border: 1px solid var(--default-border-color, rgba(0, 0, 0, 0.1));
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--lg-fill-card, rgba(255, 255, 255, 0.45));
+  border: 1px solid var(--lg-border-color, rgba(255, 255, 255, 0.52));
+  box-shadow: var(--lg-specular, inset 0 1px 0.5px rgba(255, 255, 255, 0.65));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -321,10 +479,11 @@
   flex: 1;
   min-width: 0;
   height: 36px;
-  padding: 0 10px;
-  border-radius: 8px;
-  border: 1px solid var(--default-border-color, rgba(0, 0, 0, 0.18));
-  background-color: var(--input-bg-color, var(--island-bg-color, #ffffff));
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-border-color, rgba(15, 23, 42, 0.14));
+  background: var(--lg-input-fill, rgba(255, 255, 255, 0.62));
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
   color: var(--text-primary-color, #1b1b1f);
   font-size: 14px;
   box-sizing: border-box;
@@ -332,22 +491,27 @@
   &:focus {
     outline: none;
     border-color: var(--color-primary, #6965db);
+    box-shadow: 0 0 0 3px rgba(105, 101, 219, 0.18);
   }
 }
 
 .ios-search-row {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  border-bottom: 1px solid var(--default-border-color, rgba(0, 0, 0, 0.08));
+  border-bottom: 1px solid var(--lg-divider-color, rgba(15, 23, 42, 0.08));
 }
 
 .ios-drawer-list {
+  position: relative;
+  z-index: 2;
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 10px 12px 16px;
+  padding: 10px 12px 18px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -358,14 +522,19 @@
   flex-direction: column;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--default-border-color, rgba(0, 0, 0, 0.08));
-  background-color: var(--color-surface-low, rgba(128, 128, 140, 0.06));
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  border-radius: 16px;
+  border: 1px solid var(--lg-border-color, rgba(255, 255, 255, 0.52));
+  background: var(--lg-fill-card, rgba(255, 255, 255, 0.48));
+  box-shadow: var(--lg-specular, inset 0 1px 0.5px rgba(255, 255, 255, 0.68));
+  transition: transform 0.18s var(--lg-spring, cubic-bezier(0.22, 1.2, 0.36, 1)),
+    border-color 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease;
 
   &--active {
-    border-color: var(--color-primary, #6965db);
-    background-color: var(--color-primary-light, rgba(105, 101, 219, 0.1));
+    border-color: rgba(105, 101, 219, 0.48);
+    background: var(--lg-active-soft-fill, rgba(105, 101, 219, 0.14));
+    box-shadow: var(--lg-active-soft-shadow, none);
   }
 }
 
@@ -400,7 +569,7 @@
 
 .ios-file-meta {
   font-size: 11px;
-  color: var(--color-gray-60, #767680);
+  color: var(--color-gray-60, #646473);
 }
 
 .ios-file-actions {
@@ -413,63 +582,63 @@
 .ios-empty-state {
   padding: 28px 16px;
   text-align: center;
-  color: var(--color-gray-60, #767680);
+  color: var(--color-gray-60, #646473);
   font-size: 13px;
   line-height: 1.45;
 }
 
 .ios-preview-banner {
+  position: relative;
+  z-index: 2;
   padding: 8px 16px;
   font-size: 11px;
-  background-color: rgba(105, 101, 219, 0.1);
+  background: var(--lg-active-soft-fill, rgba(105, 101, 219, 0.12));
   color: var(--color-primary, #6965db);
-  border-bottom: 1px solid var(--default-border-color, rgba(0, 0, 0, 0.08));
+  border-bottom: 1px solid var(--lg-divider-color, rgba(15, 23, 42, 0.08));
 }
 
 .ios-status-msg {
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 12px;
-  background-color: rgba(220, 38, 38, 0.1);
-  color: #dc2626;
+  background-color: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
   margin-top: 8px;
 }
 
-.theme--dark,
-html.dark {
-  .ios-floating-pill {
-    background-color: rgba(35, 35, 41, 0.92);
-    border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-    color: #e3e3e8;
+&.dark,
+.theme--dark {
+  .ios-floating-pill,
+  .ios-pill-btn,
+  .ios-drawer,
+  .ios-icon-btn,
+  .ios-action-btn,
+  .ios-text-input {
+    color: #eef0f6;
   }
 
-  .ios-pill-btn {
-    color: #e3e3e8;
-
-    &--active {
-      color: #ffffff;
-    }
+  .ios-pill-btn--active,
+  .ios-action-btn--primary,
+  .ios-action-btn--danger {
+    color: #ffffff;
   }
 
-  .ios-drawer {
-    background-color: #1e1e24;
-    color: #e3e3e8;
-    border-right-color: rgba(255, 255, 255, 0.1);
+  .ios-drawer-active-badge,
+  .ios-preview-banner {
+    color: #c4c2ff;
   }
 
   .ios-drawer-subtitle,
   .ios-drawer-section-label,
   .ios-file-meta,
   .ios-empty-state {
-    color: #a0a0b0;
+    color: #a6a7bb;
   }
 
-  .ios-text-input {
-    background-color: #272730;
-    border-color: rgba(255, 255, 255, 0.16);
-    color: #f4f4f8;
+  .ios-drawer-backdrop {
+    background-color: rgba(0, 0, 0, 0.44);
   }
+}
 }
 
 @keyframes iosFadeIn {

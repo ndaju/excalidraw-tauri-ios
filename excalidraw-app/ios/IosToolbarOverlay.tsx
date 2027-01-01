@@ -276,6 +276,20 @@ export const IosToolbarOverlay: React.FC<IosToolbarOverlayProps> = ({
     };
   }, [getOwnerWindow]);
 
+  // Toggle strict root class `ios-liquid-glass` on <html> only when iOS/iPadOS
+  // Tauri or `?ios=1` preview is active (keeps desktop & web 100% untouched).
+  useEffect(() => {
+    const rootEl = getOwnerDocument().documentElement;
+    if (isActive) {
+      rootEl.classList.add("ios-liquid-glass");
+    } else {
+      rootEl.classList.remove("ios-liquid-glass");
+    }
+    return () => {
+      rootEl.classList.remove("ios-liquid-glass");
+    };
+  }, [isActive, getOwnerDocument]);
+
   // Prevent Safari / WKWebView native gesture zoom on canvas surfaces
   useEffect(() => {
     if (!isActive) {

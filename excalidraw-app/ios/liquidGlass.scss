@@ -1,0 +1,574 @@
+/*
+ * Apple iOS 26 Clear Capsule Liquid Glass UI
+ * Strictly scoped to `html.ios-liquid-glass` (iOS/iPadOS Tauri or `?ios=1` preview).
+ * WebKit / WKWebView-safe: NEVER uses `url(#...)` inside `backdrop-filter` or
+ * `-webkit-backdrop-filter` (which invalidates the declaration on Safari/WKWebView).
+ */
+
+@mixin lg-masked-border($radius: inherit) {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: $radius;
+    padding: 1px;
+    background: var(--lg-border-gradient);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+@mixin lg-capsule-surface {
+  background: var(--lg-fill-capsule) !important;
+  backdrop-filter: var(--lg-backdrop);
+  -webkit-backdrop-filter: var(--lg-backdrop);
+  border: 1px solid var(--lg-border-color);
+  box-shadow: var(--lg-specular), var(--lg-shadow-capsule) !important;
+}
+
+@mixin lg-panel-surface {
+  background: var(--lg-fill-panel) !important;
+  backdrop-filter: var(--lg-backdrop-panel);
+  -webkit-backdrop-filter: var(--lg-backdrop-panel);
+  border: 1px solid var(--lg-border-color);
+  box-shadow: var(--lg-specular), var(--lg-shadow-panel) !important;
+}
+
+@mixin lg-spring-press {
+  transition: transform 0.18s var(--lg-spring),
+    background-color 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+html.ios-liquid-glass {
+  /* Light mode Liquid Glass tokens */
+  --lg-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+  --lg-backdrop: blur(24px) saturate(190%) brightness(1.06);
+  --lg-backdrop-panel: blur(28px) saturate(195%) brightness(1.05);
+
+  --lg-fill-capsule: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(250, 251, 255, 0.43) 52%,
+    rgba(246, 248, 255, 0.36) 100%
+  );
+  --lg-fill-panel: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(249, 250, 255, 0.58) 55%,
+    rgba(244, 246, 255, 0.52) 100%
+  );
+  --lg-fill-button: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(246, 248, 255, 0.42) 100%
+  );
+  --lg-fill-card: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.54) 0%,
+    rgba(245, 247, 255, 0.34) 100%
+  );
+
+  --lg-border-color: rgba(255, 255, 255, 0.58);
+  --lg-border-gradient: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(105, 101, 219, 0.24) 48%,
+    rgba(255, 255, 255, 0.32) 100%
+  );
+  --lg-specular: inset 0 1px 0.5px rgba(255, 255, 255, 0.8),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.2),
+    0 0 0 0.5px rgba(15, 23, 42, 0.08);
+  --lg-shadow-capsule: 0 8px 28px rgba(15, 23, 42, 0.11),
+    0 2px 6px rgba(15, 23, 42, 0.06);
+  --lg-shadow-panel: 0 16px 44px rgba(15, 23, 42, 0.14),
+    0 4px 12px rgba(15, 23, 42, 0.07);
+
+  --lg-active-fill: linear-gradient(
+    160deg,
+    rgba(116, 111, 240, 0.95) 0%,
+    rgba(92, 87, 214, 0.92) 100%
+  );
+  --lg-active-shadow: inset 0 1px 0.75px rgba(255, 255, 255, 0.48),
+    inset 0 -1px 1px rgba(34, 30, 104, 0.22),
+    0 4px 14px rgba(105, 101, 219, 0.38);
+  --lg-active-soft-fill: linear-gradient(
+    160deg,
+    rgba(105, 101, 219, 0.22) 0%,
+    rgba(105, 101, 219, 0.13) 100%
+  );
+  --lg-active-soft-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 1px rgba(105, 101, 219, 0.14),
+    0 2px 10px rgba(105, 101, 219, 0.18);
+  --lg-hover-fill: rgba(105, 101, 219, 0.1);
+  --lg-divider-color: rgba(15, 23, 42, 0.1);
+  --lg-input-fill: rgba(255, 255, 255, 0.62);
+  --lg-drawer-edge: inset -1px 0 0 rgba(255, 255, 255, 0.72);
+}
+
+html.ios-liquid-glass.dark,
+html.ios-liquid-glass .excalidraw.theme--dark {
+  /* Dark mode Clear Obsidian Liquid Glass tokens */
+  --lg-backdrop: blur(26px) saturate(185%) brightness(0.92);
+  --lg-backdrop-panel: blur(30px) saturate(190%) brightness(0.9);
+
+  --lg-fill-capsule: linear-gradient(
+    155deg,
+    rgba(32, 32, 42, 0.58) 0%,
+    rgba(24, 24, 33, 0.46) 55%,
+    rgba(18, 18, 26, 0.4) 100%
+  );
+  --lg-fill-panel: linear-gradient(
+    160deg,
+    rgba(32, 32, 44, 0.74) 0%,
+    rgba(22, 22, 32, 0.64) 55%,
+    rgba(16, 16, 24, 0.58) 100%
+  );
+  --lg-fill-button: linear-gradient(
+    160deg,
+    rgba(42, 42, 56, 0.6) 0%,
+    rgba(24, 24, 34, 0.44) 100%
+  );
+  --lg-fill-card: linear-gradient(
+    160deg,
+    rgba(40, 40, 54, 0.52) 0%,
+    rgba(24, 24, 34, 0.36) 100%
+  );
+
+  --lg-border-color: rgba(255, 255, 255, 0.16);
+  --lg-border-gradient: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(139, 134, 255, 0.34) 48%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  --lg-specular: inset 0 1px 0.5px rgba(255, 255, 255, 0.24),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 0 0 0.5px rgba(0, 0, 0, 0.42);
+  --lg-shadow-capsule: 0 10px 30px rgba(0, 0, 0, 0.44),
+    0 2px 8px rgba(0, 0, 0, 0.28);
+  --lg-shadow-panel: 0 18px 48px rgba(0, 0, 0, 0.56),
+    0 4px 14px rgba(0, 0, 0, 0.36);
+
+  --lg-active-fill: linear-gradient(
+    160deg,
+    rgba(126, 121, 255, 0.94) 0%,
+    rgba(96, 91, 224, 0.9) 100%
+  );
+  --lg-active-shadow: inset 0 1px 0.75px rgba(255, 255, 255, 0.36),
+    inset 0 -1px 1px rgba(14, 12, 52, 0.4),
+    0 4px 16px rgba(105, 101, 219, 0.46);
+  --lg-active-soft-fill: linear-gradient(
+    160deg,
+    rgba(126, 121, 255, 0.34) 0%,
+    rgba(105, 101, 219, 0.2) 100%
+  );
+  --lg-active-soft-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.26),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.22),
+    0 2px 12px rgba(105, 101, 219, 0.3);
+  --lg-hover-fill: rgba(255, 255, 255, 0.1);
+  --lg-divider-color: rgba(255, 255, 255, 0.14);
+  --lg-input-fill: rgba(20, 20, 28, 0.58);
+  --lg-drawer-edge: inset -1px 0 0 rgba(255, 255, 255, 0.2);
+}
+
+html.ios-liquid-glass .excalidraw {
+  /* =========================================================================
+   * 1. Top Tools Bar (iPad / Wide) — Clear Capsule Liquid Glass
+   * ========================================================================= */
+  .App-toolbar,
+  .App-toolbar-content .Island:not(.dropdown-menu-container) {
+    position: relative;
+    border-radius: 999px !important;
+    padding: 4px 6px !important;
+    overflow: visible;
+    @include lg-capsule-surface;
+    @include lg-masked-border(999px);
+  }
+
+  .App-toolbar {
+    .App-toolbar__divider {
+      background-color: var(--lg-divider-color);
+      margin-inline: 2px;
+    }
+
+    .ToolIcon,
+    .ToolIcon__icon,
+    .App-toolbar__extra-tools-trigger {
+      border-radius: 999px !important;
+    }
+
+    .ToolIcon__icon {
+      @include lg-spring-press;
+
+      &:hover {
+        background: var(--lg-hover-fill);
+      }
+    }
+
+    .App-toolbar__extra-tools-trigger {
+      @include lg-spring-press;
+
+      &:hover {
+        background: var(--lg-hover-fill);
+      }
+    }
+  }
+
+  /* Active tool capsule highlight (supports both Excalidraw toggle & radio buttons) */
+  .ToolIcon_type_toggle.ToolIcon--checked .ToolIcon__icon,
+  .ToolIcon_type_radio:checked + .ToolIcon__icon,
+  .App-toolbar__extra-tools-trigger--selected,
+  .App-toolbar__extra-tools-trigger--selected:hover {
+    background: var(--lg-active-fill) !important;
+    box-shadow: var(--lg-active-shadow) !important;
+    border: none !important;
+    border-radius: 999px !important;
+    color: #ffffff !important;
+    --icon-fill-color: #ffffff;
+    --keybinding-color: rgba(255, 255, 255, 0.85);
+
+    svg {
+      color: #ffffff !important;
+    }
+  }
+
+  .ToolIcon.fillable.ToolIcon_type_toggle.ToolIcon--checked .ToolIcon__icon {
+    --icon-fill-color: #ffffff;
+
+    svg {
+      fill: #ffffff;
+      color: #ffffff;
+    }
+  }
+
+  /* Top-left Menu button & Top-right Library / Pen triggers */
+  .dropdown-menu-button,
+  .main-menu-trigger,
+  .sidebar-trigger,
+  .App-menu_top .Island,
+  .exc-region-item--pen-mode > .ToolIcon__penMode .ToolIcon__icon {
+    border-radius: 999px !important;
+    @include lg-capsule-surface;
+    @include lg-spring-press;
+  }
+
+  .dropdown-menu-button,
+  .main-menu-trigger {
+    width: var(--lg-button-size);
+    height: var(--lg-button-size);
+    padding: 0;
+  }
+
+  /* Reset nested dropdown triggers inside already-glass parent capsules (no double-glass) */
+  .zoom-actions .dropdown-menu-button,
+  .App-toolbar .dropdown-menu-button,
+  .mobile-toolbar .dropdown-menu-button {
+    background: transparent !important;
+    background-color: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 999px !important;
+    @include lg-spring-press;
+
+    &:hover,
+    &[data-state="open"] {
+      background: var(--lg-hover-fill) !important;
+    }
+  }
+
+  .zoom-actions .dropdown-menu-button.zoom-menu-trigger {
+    width: 3.75rem;
+    padding: 0 0.625rem;
+  }
+
+  .mobile-toolbar .dropdown-menu-button {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  /* Top-right Share / Live Collaboration trigger capsule */
+  .excalidraw-button.collab-button,
+  .collab-button {
+    border-radius: 999px !important;
+    background: var(--lg-active-fill) !important;
+    box-shadow: var(--lg-active-shadow) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+    @include lg-spring-press;
+
+    svg {
+      color: #ffffff !important;
+    }
+  }
+
+  .sidebar-trigger {
+    padding-inline: 14px !important;
+  }
+
+  &.excalidraw--mobile .default-sidebar-trigger .sidebar-trigger,
+  &.excalidraw--mobile .sidebar-trigger {
+    padding-inline: 0 !important;
+    width: var(--mobile-action-button-size, var(--default-button-size));
+    height: var(--mobile-action-button-size, var(--default-button-size));
+  }
+
+  .sidebar-trigger.active,
+  .sidebar-trigger.ToolIcon--checked,
+  .ToolIcon__penMode.ToolIcon--checked .ToolIcon__icon {
+    background: var(--lg-active-fill) !important;
+    box-shadow: var(--lg-active-shadow) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+
+    svg {
+      color: #ffffff !important;
+    }
+  }
+
+  /* =========================================================================
+   * 2. Bottom Bar & iPhone Mobile Toolbar
+   * ========================================================================= */
+  .App-bottom-bar {
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+
+    > .Island {
+      position: relative;
+      border-radius: 26px !important;
+      padding: 6px 8px !important;
+      overflow: visible;
+      @include lg-capsule-surface;
+      @include lg-masked-border(26px);
+    }
+
+    > .Island.App-toolbar,
+    > .Island:has(> .mobile-toolbar:only-child) {
+      border-radius: 999px !important;
+      padding: 5px 8px !important;
+      @include lg-masked-border(999px);
+    }
+
+    /* Shrink-wrap mobile shape actions bar when no shape is selected (Undo/Redo pill) */
+    > .Island.mobile-shape-actions:has(> :first-child:empty) {
+      width: fit-content;
+      margin-left: auto;
+      border-radius: 999px !important;
+      padding: 4px 6px !important;
+      @include lg-masked-border(999px);
+    }
+  }
+
+  .mobile-shape-actions {
+    .compact-action-item button,
+    .compact-action-item .ToolIcon__icon,
+    .mobile-toolbar-undo button,
+    .mobile-toolbar-undo .ToolIcon__icon {
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 999px !important;
+      @include lg-spring-press;
+
+      &:hover {
+        background-color: var(--lg-hover-fill) !important;
+      }
+    }
+
+    .compact-action-item .ToolIcon--checked .ToolIcon__icon,
+    .compact-action-item button.active {
+      background: var(--lg-active-fill) !important;
+      box-shadow: var(--lg-active-shadow) !important;
+      color: #ffffff !important;
+
+      svg {
+        color: #ffffff !important;
+      }
+    }
+  }
+
+  .mobile-toolbar {
+    border-radius: 999px;
+    gap: 3px;
+    padding: 1px 2px;
+
+    .ToolIcon {
+      border-radius: 999px;
+
+      .ToolIcon__icon {
+        border-radius: 999px !important;
+        @include lg-spring-press;
+      }
+
+      &.ToolIcon--checked .ToolIcon__icon,
+      &.ToolIcon--checked .ToolIcon__icon:hover {
+        background: var(--lg-active-fill) !important;
+        box-shadow: var(--lg-active-shadow) !important;
+        color: #ffffff !important;
+
+        svg {
+          color: #ffffff !important;
+        }
+      }
+    }
+
+    .mobile-toolbar-separator {
+      background: var(--lg-divider-color);
+    }
+  }
+
+  /* iPad / desktop bottom-left Zoom & Undo/Redo capsules + bottom-right Help button */
+  .zoom-actions,
+  .undo-redo-buttons {
+    border-radius: 999px !important;
+    overflow: hidden;
+    @include lg-capsule-surface;
+
+    button,
+    .ToolIcon__icon,
+    .zoom-menu-trigger,
+    .reset-zoom-button {
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      @include lg-spring-press;
+
+      &:hover {
+        background-color: var(--lg-hover-fill) !important;
+      }
+    }
+  }
+
+  .zoom-actions .zoom-out-button,
+  .undo-redo-buttons .undo-button-container button {
+    border-top-left-radius: 999px !important;
+    border-bottom-left-radius: 999px !important;
+  }
+
+  .zoom-actions .zoom-in-button,
+  .undo-redo-buttons .redo-button-container button {
+    border-top-right-radius: 999px !important;
+    border-bottom-right-radius: 999px !important;
+  }
+
+  .help-icon,
+  .scroll-back-to-content,
+  .disable-zen-mode,
+  .disable-view-mode {
+    border-radius: 999px !important;
+    @include lg-capsule-surface;
+    @include lg-spring-press;
+  }
+
+  /* =========================================================================
+   * 3. Popovers, Dropdowns, Styles Panels & Sidebars — Rounded 22px Glass
+   * ========================================================================= */
+  .App-toolbar__extra-tools-dropdown .dropdown-menu-container,
+  .App-toolbar__extra-tools-dropdown:not(:has(.dropdown-menu-container)),
+  .dropdown-menu .dropdown-menu-container,
+  .dropdown-menu--mobile .dropdown-menu-container,
+  .App-menu__left,
+  .App-menu__left .Island,
+  .selected-shape-actions-container .Island,
+  .popover .Island {
+    position: relative;
+    border-radius: 22px !important;
+    @include lg-panel-surface;
+    @include lg-masked-border(22px);
+  }
+
+  .popover {
+    border-radius: 22px;
+
+    &:not(:has(.Island)) {
+      @include lg-panel-surface;
+      border-radius: 22px !important;
+    }
+  }
+
+  .dropdown-menu {
+    .dropdown-menu-container {
+      padding: 8px;
+    }
+
+    .dropdown-menu-item {
+      border-radius: 12px;
+      @include lg-spring-press;
+
+      &:hover {
+        background-color: var(--lg-hover-fill);
+      }
+
+      &--selected {
+        background: var(--lg-active-soft-fill) !important;
+        box-shadow: var(--lg-active-soft-shadow);
+      }
+    }
+  }
+
+  .mobile-misc-tools-container {
+    @include lg-panel-surface;
+    border-radius: 18px 0 0 18px !important;
+    border-right: 0 !important;
+  }
+
+  .sidebar {
+    @include lg-panel-surface;
+    border-radius: 22px 0 0 22px !important;
+    border-left: 1px solid var(--lg-border-color) !important;
+
+    :root[dir="rtl"] & {
+      border-radius: 0 22px 22px 0 !important;
+      border-right: 1px solid var(--lg-border-color) !important;
+      border-left: 0 !important;
+    }
+
+    .sidebar__header::after {
+      background: var(--lg-divider-color);
+    }
+
+    .sidebar-tab-trigger {
+      border-radius: 999px;
+      @include lg-spring-press;
+
+      &[data-state="active"] {
+        background: var(--lg-active-fill);
+        box-shadow: var(--lg-active-shadow);
+        border-color: transparent;
+      }
+    }
+  }
+
+  /* Ensure zen mode still fades cleanly */
+  &.excalidraw--zen-mode {
+    .App-toolbar,
+    .zoom-actions,
+    .main-menu-trigger,
+    .scroll-back-to-content,
+    .disable-zen-mode {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+
+      &::before {
+        opacity: 0;
+      }
+    }
+  }
+}
