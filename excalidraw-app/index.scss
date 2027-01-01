@@ -156,3 +156,73 @@
     --plus-banner-subtitle: #8f8cc4;
   }
 }
+
+/* iOS & iPadOS WKWebView safe-area insets and touch/overscroll hardening */
+html,
+body,
+#root,
+.excalidraw-app {
+  overscroll-behavior: none;
+}
+
+.excalidraw {
+  overscroll-behavior: none;
+
+  canvas,
+  .layer-ui__wrapper {
+    -webkit-touch-callout: none;
+  }
+
+  /* Preserve normal text selection and callout menu inside text inputs & editors */
+  input,
+  textarea,
+  [contenteditable="true"] {
+    -webkit-touch-callout: default;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .layer-ui__wrapper {
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+  }
+
+  .App-menu_top {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    box-sizing: border-box;
+  }
+
+  .App-toolbar-content {
+    box-sizing: border-box;
+  }
+
+  .layer-ui__wrapper > .App-toolbar-content {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  .App-bottom-bar {
+    bottom: env(safe-area-inset-bottom, 0px);
+    max-width: min(
+      450px,
+      calc(
+        100% - 28px - env(safe-area-inset-left, 0px) -
+          env(safe-area-inset-right, 0px)
+      )
+    );
+  }
+
+  .mobile-misc-tools-container {
+    top: calc(
+      5rem - var(--editor-container-padding) + env(safe-area-inset-top, 0px)
+    );
+    right: calc(
+      var(--editor-container-padding) * -1 + env(safe-area-inset-right, 0px)
+    );
+  }
+}

@@ -7,10 +7,17 @@ on:
       - main
       - master
 
+permissions:
+  contents: write
+
 jobs:
   build-ios-ipa:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: macos-15-intel
     timeout-minutes: 45
+    env:
+      IOS_APP_VERSION: "0.1.${{ github.run_number }}"
+      IOS_BUILD_NUMBER: "${{ github.run_number }}"
 
     steps:
       - name: Checkout repository
@@ -67,6 +74,20 @@ jobs:
           fi
           npx --yes @tauri-apps/cli@2 icon public/android-chrome-512x512.png -o src-tauri/icons
 
+      - name: Configure iOS project (Info.plist & iPadOS support)
+        run: |
+          node scripts/ios/configure-ios-project.mjs
+          PLIST_PATH=$(find src-tauri/gen/apple -path "*_iOS*/*Info.plist" -not -path "*/build/*" | head -n 1)
+          if [ -z "$PLIST_PATH" ]; then
+            PLIST_PATH=$(find src-tauri/gen/apple -name "*Info.plist" -not -path "*/build/*" -not -path "*.xcodeproj/*" | head -n 1)
+          fi
+          if [ -z "$PLIST_PATH" ]; then
+            echo "Error: generated Info.plist not found under src-tauri/gen/apple"
+            exit 1
+          fi
+          echo "Validating patched Info.plist: $PLIST_PATH"
+          plutil -lint "$PLIST_PATH"
+
       - name: Build unsigned iOS Release app
         timeout-minutes: 25
         env:
@@ -111,3 +132,82 @@ jobs:
           name: Excalidraw-iOS-unsigned-ipa
           path: Excalidraw-unsigned.ipa
           if-no-files-found: error
+
+      - name: Publish GitHub Release (ios-latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RELEASE_NOTES=$(cat <<EOF
+          ## Excalidraw Offline for iOS & iPadOS (v${IOS_APP_VERSION}, build ${IOS_BUILD_NUMBER})
+
+          Unsigned iOS/iPadOS IPA built automatically with Tauri v2 & Rust.
+
+          ### Install with AltStore / SideStore
+          Add this source URL in **AltStore** or **SideStore** (Sources -> \`+\`):
+          \`\`\`
+          https://raw.githubusercontent.com/ndaju/excalidraw-tauri-ios/main/altstore-source.json
+          \`\`\`
+
+          ### Direct Download
+          Download \`Excalidraw-unsigned.ipa\` below and sideload with SideStore, AltStore, Sideloadly, or TrollStore.
+          EOF
+          )
+          if gh release view ios-latest >/dev/null 2>&1; then
+            gh release upload ios-latest Excalidraw-unsigned.ipa --clobber
+            gh release edit ios-latest \
+              --title "Excalidraw iOS (Latest - v${IOS_APP_VERSION})" \
+              --notes "$RELEASE_NOTES"
+          else
+            gh release create ios-latest Excalidraw-unsigned.ipa \
+              --title "Excalidraw iOS (Latest - v${IOS_APP_VERSION})" \
+              --notes "$RELEASE_NOTES"
+          fi
+
+      - name: Update altstore-source.json
+        run: |
+          IPA_SIZE=$(node -e 'console.log(require("fs").statSync("Excalidraw-unsigned.ipa").size)')
+          echo "Computed IPA size: ${IPA_SIZE} bytes"
+
+          # Restore tracked files mutated during CI build (e.g. package.json, src-tauri/icons)
+          # so git pull --rebase succeeds cleanly.
+          git checkout -- .
+          git pull --rebase origin main || true
+
+          IPA_SIZE="$IPA_SIZE" node -e '
+            const fs = require("fs");
+            const file = "altstore-source.json";
+            const src = JSON.parse(fs.readFileSync(file, "utf8"));
+            const version = process.env.IOS_APP_VERSION || "0.1.0";
+            const buildVersion = process.env.IOS_BUILD_NUMBER || "1";
+            const size = Number(process.env.IPA_SIZE || 0);
+            const now = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+            const downloadURL = "https://github.com/ndaju/excalidraw-tauri-ios/releases/download/ios-latest/Excalidraw-unsigned.ipa";
+
+            const app = src.apps && src.apps[0];
+            if (!app) {
+              throw new Error("altstore-source.json missing apps[0]");
+            }
+            app.versions = [
+              {
+                version,
+                buildVersion,
+                date: now,
+                localizedDescription: `Automated iOS & iPadOS build v${version} (build ${buildVersion}) with offline Excalidraw canvas, Files app integration, Apple Pencil mode, and iPadOS multitasking.`,
+                downloadURL,
+                size,
+                minOSVersion: "15.0"
+              }
+            ];
+            fs.writeFileSync(file, JSON.stringify(src, null, 2) + "\n", "utf8");
+          '
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add altstore-source.json
+          if git diff --cached --quiet; then
+            echo "altstore-source.json unchanged; skipping commit."
+          else
+            git commit -m "chore(ios): update altstore-source.json for v${IOS_APP_VERSION} [skip ci]"
+            git pull --rebase origin main || true
+            git push origin HEAD:main
+          fi

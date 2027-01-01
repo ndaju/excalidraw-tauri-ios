@@ -1,0 +1,41 @@
+{
+  "name": "Excalidraw Offline (Tauri)",
+  "subtitle": "Offline, ad-free Excalidraw for iPhone & iPad",
+  "description": "Offline-first, ad-free Excalidraw built with Tauri v2 & Rust, with iOS Files app integration, Apple Pencil mode, and iPadOS multitasking.",
+  "iconURL": "https://raw.githubusercontent.com/ndaju/excalidraw-tauri-ios/main/public/android-chrome-512x512.png",
+  "website": "https://github.com/ndaju/excalidraw-tauri-ios",
+  "tintColor": "#6965db",
+  "featuredApps": [
+    "com.excalidraw.desktop"
+  ],
+  "apps": [
+    {
+      "name": "Excalidraw",
+      "bundleIdentifier": "com.excalidraw.desktop",
+      "developerName": "ndaju",
+      "subtitle": "Offline, ad-free Excalidraw for iPhone & iPad",
+      "localizedDescription": "Offline-first, ad-free Excalidraw built with Tauri v2 & Rust, with iOS Files app integration, Apple Pencil mode, .excalidraw/.excalidrawlib document support, and iPadOS Split View, Slide Over, and Stage Manager multitasking.",
+      "iconURL": "https://raw.githubusercontent.com/ndaju/excalidraw-tauri-ios/main/public/android-chrome-512x512.png",
+      "tintColor": "#6965db",
+      "category": "productivity",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "buildVersion": "1",
+          "date": "2026-06-12T00:00:00Z",
+          "localizedDescription": "Offline-first Excalidraw for iPhone & iPad with Files app sharing, Apple Pencil support, and iPadOS multitasking.",
+          "downloadURL": "https://github.com/ndaju/excalidraw-tauri-ios/releases/download/ios-latest/Excalidraw-unsigned.ipa",
+          "size": 0,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSPhotoLibraryAddUsageDescription": "Excalidraw needs permission to save exported images to your Photo Library."
+        }
+      }
+    }
+  ],
+  "news": []
+}

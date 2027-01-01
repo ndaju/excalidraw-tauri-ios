@@ -141,6 +141,7 @@ import { fontProviders } from "./data/googleFonts";
 import "./index.scss";
 
 import { AppSidebar } from "./components/AppSidebar";
+import { IosToolbarOverlay } from "./ios/IosToolbarOverlay";
 
 import type { CollabAPI } from "./collab/Collab";
 
@@ -1198,6 +1199,7 @@ const ExcalidrawWrapper = () => {
             ref={debugCanvasRef}
           />
         )}
+        <IosToolbarOverlay excalidrawAPI={excalidrawAPI} />
       </Excalidraw>
     </div>
   );

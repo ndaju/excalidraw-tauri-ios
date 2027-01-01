@@ -9,6 +9,11 @@
     />
     <meta name="referrer" content="origin" />
     <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
     <meta name="theme-color" content="#121212" />
 
     <!-- Primary Meta Tags -->
@@ -137,6 +142,24 @@
     <script>
       // setting this so that libraries installation reuses this window tab.
       window.name = "_excalidraw";
+      // Prevent Safari / WKWebView viewport pinch-zoom gestures on canvas surfaces
+      // while leaving form fields & text editing untouched.
+      document.addEventListener(
+        "gesturestart",
+        function (event) {
+          var target = event.target;
+          if (
+            target &&
+            (target.tagName === "INPUT" ||
+              target.tagName === "TEXTAREA" ||
+              target.isContentEditable)
+          ) {
+            return;
+          }
+          event.preventDefault();
+        },
+        { passive: false },
+      );
     </script>
 
     <!-- FIXME: remove this when we update CRA (fix SW caching) -->
@@ -149,6 +172,15 @@
         width: 100%;
         height: 100%;
         overflow: hidden;
+        overscroll-behavior: none;
+      }
+
+      input,
+      textarea,
+      [contenteditable="true"] {
+        -webkit-touch-callout: default;
+        -webkit-user-select: text;
+        user-select: text;
       }
 
       .visually-hidden {
